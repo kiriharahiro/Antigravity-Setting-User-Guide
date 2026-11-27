@@ -762,6 +762,120 @@
       transform: translateY(0);
       opacity: 1;
     }
+
+    /* ========================================================
+       v02: スマホ・タブレット向け ヘッダー縮小（圧縮）機能
+       （PCブラウザ 1025px 以上には一切影響しない）
+       ======================================================== */
+    .header-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .header-toggle-btn {
+      display: none;
+      align-items: center;
+      gap: 0.3rem;
+      background: rgba(99, 102, 241, 0.18);
+      border: 1px solid rgba(99, 102, 241, 0.45);
+      color: #e0e7ff;
+      padding: 0.35rem 0.65rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: inherit;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .header-toggle-btn:hover {
+      background: rgba(99, 102, 241, 0.32);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    @media (max-width: 1024px) {
+      header {
+        position: sticky;
+        top: 0;
+        flex-direction: column;
+        align-items: stretch;
+        transition: padding 0.2s ease;
+      }
+
+      .header-top-row {
+        width: 100%;
+      }
+
+      .header-toggle-btn {
+        display: inline-flex;
+      }
+
+      /* ヘッダー圧縮（縮小）時のスタイル */
+      header.is-compact {
+        padding: 0.45rem 1rem;
+        gap: 0;
+      }
+
+      header.is-compact .app-logo {
+        width: 28px;
+        height: 28px;
+        font-size: 0.95rem;
+      }
+
+      header.is-compact h1 {
+        font-size: 0.95rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      header.is-compact .header-title-wrap {
+        min-width: 0;
+        gap: 0.5rem;
+      }
+
+      header.is-compact .header-title-wrap > div:last-child {
+        min-width: 0;
+      }
+
+      header.is-compact .header-sub,
+      header.is-compact .header-links {
+        display: none;
+      }
+
+      .list-pane {
+        height: auto;
+        overflow: visible;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+      }
+
+      .articles-list {
+        overflow-y: visible;
+      }
+    }
+
+    @media (max-width: 640px) {
+      header {
+        padding: 0.85rem 1rem;
+        gap: 0.75rem;
+      }
+
+      header.is-compact {
+        padding: 0.4rem 0.85rem;
+        gap: 0;
+      }
+
+      /* スマホではキーボード操作ガイドを非表示にして検索欄をすっきりさせる */
+      .scroll-guide-pill {
+        display: none;
+      }
+    }
   </style>
 </head>
 <body>
@@ -769,13 +883,18 @@
   <!-- ========================================================
        ヘッダー
        ======================================================== -->
-  <header>
-    <div class="header-title-wrap">
-      <div class="app-logo">🚀</div>
-      <div>
-        <h1>一日一歩Antigravity 記事インデックス</h1>
-        <div class="header-sub">全36記事・Tips横断検索＆閲覧ビューア</div>
+  <header id="appHeader">
+    <div class="header-top-row">
+      <div class="header-title-wrap">
+        <div class="app-logo">🚀</div>
+        <div>
+          <h1>一日一歩Antigravity 記事インデックス</h1>
+          <div class="header-sub">全36記事・Tips横断検索＆閲覧ビューア</div>
+        </div>
       </div>
+      <button type="button" id="headerToggleBtn" class="header-toggle-btn" aria-expanded="true" title="ヘッダーの表示を縮小・展開します">
+        ▲ 縮小
+      </button>
     </div>
     <div class="header-links">
       <a href="https://open.spotify.com/show/0iZKOkJmN4jZECq370rYZs" target="_blank" rel="noopener noreferrer" class="btn-outline-spotify" title="Spotifyポッドキャスト「いつも隣におしごとラジオ」を聴く">
@@ -1787,6 +1906,17 @@
         }
       }
     });
+
+    // v02: スマホ・タブレット向け ヘッダー縮小／展開トグル
+    const appHeader = document.getElementById('appHeader');
+    const headerToggleBtn = document.getElementById('headerToggleBtn');
+    if (appHeader && headerToggleBtn) {
+      headerToggleBtn.addEventListener('click', () => {
+        const isCompact = appHeader.classList.toggle('is-compact');
+        headerToggleBtn.textContent = isCompact ? '▼ 展開' : '▲ 縮小';
+        headerToggleBtn.setAttribute('aria-expanded', String(!isCompact));
+      });
+    }
 
     // 初期化実行（第1回目を初期選択状態に）
     renderList();
