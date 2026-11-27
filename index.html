@@ -799,15 +799,43 @@
     }
 
     @media (max-width: 1024px) {
+      html, body {
+        overflow-x: clip;
+        max-width: 100%;
+      }
+
+      main {
+        grid-template-columns: minmax(0, 1fr);
+        width: 100%;
+        max-width: 100%;
+      }
+
       header {
         position: sticky;
         top: 0;
         flex-direction: column;
         align-items: stretch;
+        width: 100%;
+        max-width: 100%;
         transition: padding 0.2s ease;
       }
 
       .header-top-row {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .header-title-wrap {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .header-title-wrap > div:last-child {
+        min-width: 0;
+      }
+
+      .header-links {
+        flex-wrap: wrap;
         width: 100%;
       }
 
@@ -835,12 +863,7 @@
       }
 
       header.is-compact .header-title-wrap {
-        min-width: 0;
         gap: 0.5rem;
-      }
-
-      header.is-compact .header-title-wrap > div:last-child {
-        min-width: 0;
       }
 
       header.is-compact .header-sub,
@@ -850,9 +873,20 @@
 
       .list-pane {
         height: auto;
-        overflow: visible;
+        min-width: 0;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: clip;
+        overflow-y: visible;
         border-right: none;
         border-bottom: 1px solid var(--border-color);
+      }
+
+      .detail-pane {
+        min-width: 0;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: clip;
       }
 
       .articles-list {
