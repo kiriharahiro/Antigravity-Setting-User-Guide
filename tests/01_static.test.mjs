@@ -65,3 +65,7 @@ test('Static-6: v02のスマホ向けCSS仕様（ヘッダー圧縮・横スク�
   assert.match(html, /overflow-x:\s*clip/, 'overflow-x: clip による横スクロール防止があること');
   assert.match(html, /id="headerToggleBtn"/, 'ヘッダー縮小ボタンが存在すること');
 });
+
+test('Static-7: 検索入力欄に過長入力防止の maxlength 属性が設定されている', () => {
+  assert.match(html, /id="searchInput"[\s\S]*?maxlength="\d+"/i, 'searchInput に maxlength が設定されていること');
+});

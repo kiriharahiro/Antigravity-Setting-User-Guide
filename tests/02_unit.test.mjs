@@ -124,3 +124,54 @@ test('Unit-7: getFilteredArticles がスペース区切りAND検索とカテゴ�
   u.setCategory('all');
   u.setQuery('');
 });
+
+test('Unit-8: 超長文（10万文字）を入力してもクラッシュせず 500ms 以内に応答する（長大入力耐性）', () => {
+  const hugeQuery = 'あ'.repeat(100000);
+  const start = performance.now();
+  u.setCategory('all');
+  u.setQuery(hugeQuery);
+  const results = u.getFilteredArticles();
+  const elapsed = performance.now() - start;
+
+  assert.equal(results.length, 0, '存在しない10万文字クエリは0件で安全に返ること');
+  assert.ok(elapsed < 500, `処理時間が長すぎます: ${elapsed.toFixed(1)}ms`);
+
+  u.setQuery('');
+});
+
+test('Unit-9: 大量のスペース区切りワード（500語AND検索）でもフリーズせず 500ms 以内に完了する（過負荷耐性）', () => {
+  const manyWords = Array.from({ length: 500 }, (_, i) => `word${i}`).join(' ');
+  const start = performance.now();
+  u.setCategory('all');
+  u.setQuery(manyWords);
+  const results = u.getFilteredArticles();
+  const highlighted = u.highlightText('Antigravity IDE の設定テスト', manyWords);
+  const elapsed = performance.now() - start;
+
+  assert.equal(results.length, 0);
+  assert.equal(typeof highlighted, 'string');
+  assert.ok(elapsed < 500, `500語処理に時間がかかりすぎています: ${elapsed.toFixed(1)}ms`);
+
+  u.setQuery('');
+});
+
+test('Unit-10: ReDoS誘発記号・NULL文字・絵文字連続を渡しても例外やフリーズが起きない', () => {
+  const evilInputs = [
+    '((((((((((a+)+)+)+)+)+)+)+)+)+$',
+    '\\[*+?^${}()|[]\\',
+    'test\0null\u0000byte',
+    '🚀'.repeat(2000)
+  ];
+
+  const start = performance.now();
+  for (const input of evilInputs) {
+    u.setCategory('all');
+    u.setQuery(input);
+    assert.doesNotThrow(() => u.getFilteredArticles(), `getFilteredArticles で例外: ${input.slice(0, 20)}`);
+    assert.doesNotThrow(() => u.highlightText('aaaaaaaaaaaaaaaaaaaaaaaaaaaa!', input), `highlightText で例外: ${input.slice(0, 20)}`);
+  }
+  const elapsed = performance.now() - start;
+  assert.ok(elapsed < 500, `異常入力テストで遅延が発生しました: ${elapsed.toFixed(1)}ms`);
+
+  u.setQuery('');
+});
